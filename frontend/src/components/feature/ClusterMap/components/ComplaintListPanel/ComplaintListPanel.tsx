@@ -1,6 +1,6 @@
 /**
  * ComplaintListPanel Component
- * 
+ *
  * Displays a paginated list of complaints with sorting capabilities.
  * Features:
  * - Integrated SortControl for user-driven sorting
@@ -8,7 +8,7 @@
  * - Sorting by date, category, status, or borough
  * - Responsive layout with smooth interactions
  * - Visual indicators for sort state and page numbers
- * 
+ *
  * This component reads from cached points provided by the parent ClusterMap
  * and does not make independent API calls.
  */
@@ -117,7 +117,9 @@ const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPa
       <div className="complaint-list-panel__header">
         <h3 className="complaint-list-panel__title">Complaints</h3>
         <span className="complaint-list-panel__count">
-          {sortedPoints.length > 0 ? `${startIdx + 1}-${Math.min(endIdx, sortedPoints.length)} of ${sortedPoints.length}` : "0 complaints"}
+          {sortedPoints.length > 0
+            ? `${startIdx + 1}-${Math.min(endIdx, sortedPoints.length)} of ${sortedPoints.length}`
+            : "0 complaints"}
         </span>
       </div>
 

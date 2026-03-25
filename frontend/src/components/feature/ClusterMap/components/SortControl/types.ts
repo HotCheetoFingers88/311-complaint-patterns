@@ -5,14 +5,14 @@
  * - 'status': Sort by complaint status
  * - 'borough': Sort by borough location
  */
-export type SortField = 'date' | 'category' | 'status' | 'borough';
+export type SortField = "date" | "category" | "status" | "borough";
 
 /**
  * Sort direction
  * - 'asc': Ascending order
  * - 'desc': Descending order
  */
-export type SortDirection = 'asc' | 'desc';
+export type SortDirection = "asc" | "desc";
 
 /**
  * Current sorting state for the complaint list

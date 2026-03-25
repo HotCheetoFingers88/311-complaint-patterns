@@ -25,7 +25,7 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   const filterPanelRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<MapController | null>(null);
-  
+
   /**
    * Cache for complaint points fetched from API
    * Used by ComplaintListPanel to display list without making separate API calls
@@ -53,7 +53,7 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   const [filteredCount, setFilteredCount] = useState(0);
   const [viewportCount, setViewportCount] = useState(0);
   const [showNoResults, setShowNoResults] = useState(false);
-  
+
   /**
    * Sort state for complaint list
    * - sortField: Which field to sort by (date, category, status, borough)

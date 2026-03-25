@@ -1,9 +1,9 @@
 /**
  * SortControl Component
- * 
+ *
  * Allows users to select a complaint field to sort by and toggle sort direction.
  * Emits sort changes through the onSortChange callback to parent component.
- * 
+ *
  * Features:
  * - Dropdown to select sort field (date, category, status, borough)
  * - Toggle button for sort direction (asc/desc) with directional arrows
