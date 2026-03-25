@@ -360,7 +360,7 @@ export class MapController {
     const points = this.applyClientFilters(raw);
     const hasFilters = Object.values(this.filters).some(Boolean);
     if (!hasFilters) this.totalComplaintCount = raw.length;
-    this.callbacks.onPointsChange?.(this.totalComplaintCount, points.length);
+    this.callbacks.onPointsChange?.(this.totalComplaintCount, points.length, points);
     if (!this.cluster || !this.map) {
       this.callbacks.onLoadingChange(false);
       return;
@@ -378,7 +378,7 @@ export class MapController {
     if (raw === null) return;
 
     const points = this.applyClientFilters(raw);
-    this.callbacks.onPointsChange?.(this.totalComplaintCount, points.length);
+    this.callbacks.onPointsChange?.(this.totalComplaintCount, points.length, points);
 
     if (!this.cluster || !this.map) {
       this.callbacks.onLoadingChange(false);

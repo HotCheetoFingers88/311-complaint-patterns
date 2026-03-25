@@ -9,7 +9,9 @@ import {
   EmptyState,
   EdgeFade,
   LoadingBar,
+  ComplaintListPanel,
 } from "./components";
+import type { SortField, SortDirection } from "./components";
 import { MAX_ZOOM, MIN_ZOOM, TOAST_MESSAGE, TOAST_TIMER } from "./lib/constants";
 import { FilterPanel } from "./components/FilterPanel";
 import { useFilters } from "@/context/FilterProvider";
@@ -17,11 +19,19 @@ import DateRangeFilter from "@/components/feature/ClusterMap/components/DateRang
 import { CategoryFilter } from "./components/CategoryFilter";
 import ToastMessage from "@/components/ui/Toast";
 import SpotlightTip from "./components/Spotlight";
+import type { GeoPoint } from "@/types";
 
 const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: ClusterMapProps) => {
   const filterPanelRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<MapController | null>(null);
+  
+  /**
+   * Cache for complaint points fetched from API
+   * Used by ComplaintListPanel to display list without making separate API calls
+   * Updated whenever points are loaded or filtered through mapController
+   */
+  const cachedPointsRef = useRef<GeoPoint[]>([]);
 
   const isReloadingRef = useRef(false);
   const hasEverHadDataRef = useRef(false);
@@ -43,6 +53,15 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   const [filteredCount, setFilteredCount] = useState(0);
   const [viewportCount, setViewportCount] = useState(0);
   const [showNoResults, setShowNoResults] = useState(false);
+  
+  /**
+   * Sort state for complaint list
+   * - sortField: Which field to sort by (date, category, status, borough)
+   * - sortDirection: Sort direction (asc for ascending, desc for descending)
+   * Updates trigger a reload of the map controller to re-fetch data with new sort
+   */
+  const [sortField, setSortField] = useState<SortField>("date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
 
   const filters = useFilters();
 
@@ -85,7 +104,8 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
       onLoadingChange: handleLoadingChange,
       onEmptyChange: handleEmptyChange,
       onZoomChange: setZoom,
-      onPointsChange: (filtered) => {
+      onPointsChange: (total, filtered, points) => {
+        cachedPointsRef.current = points;
         setFilteredCount(filtered);
       },
       onViewportCountChange: setViewportCount,
@@ -125,31 +145,66 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
     controllerRef.current?.setUseMock(true);
   }, []);
 
+  /**
+   * Handle sort state changes from ComplaintListPanel
+   * Updates sort state and triggers map reload to refresh data
+   */
+  const handleSortChange = useCallback((field: SortField, direction: SortDirection) => {
+    setSortField(field);
+    setSortDirection(direction);
+    controllerRef.current?.reload();
+  }, []);
+
   return (
     <MapWrapper className={className}>
-      <MapContainer ref={containerRef} />
-      {isWalkthroughOpen && <div className="absolute inset-0 z-[9997]" />}
-      <EdgeFade />
-      <LoadingOverlay isVisible={loading} />
-      <LoadingBar isVisible={softLoading} />
-      {showEmpty && filters.activeEntries.length === 0 && (
-        <EmptyState onLoadMock={hasEverHadDataRef.current ? undefined : handleLoadMock} />
-      )}
-      <ToastMessage
-        variant="info"
-        isVisible={filteredCount === 0 && showNoResults && !loading}
-        onClose={() => setShowNoResults(false)}
-        message={TOAST_MESSAGE}
-        duration={TOAST_TIMER}
-      />
-      <ZoomPanel
-        zoomIn={handleZoomIn}
-        zoomOut={handleZoomOut}
-        resetView={handleReset}
-        disableZoomIn={zoom >= MAX_ZOOM || isWalkthroughOpen}
-        disableZoomOut={zoom <= MIN_ZOOM || isWalkthroughOpen}
-        disableReset={isAtDefault || isWalkthroughOpen}
-      />
+      <div style={{ display: "flex", height: "100%", gap: "0" }}>
+        <div style={{ flex: 1, position: "relative" }}>
+          <MapContainer ref={containerRef} />
+          {isWalkthroughOpen && <div className="absolute inset-0 z-[9997]" />}
+          <EdgeFade />
+          <LoadingOverlay isVisible={loading} />
+          <LoadingBar isVisible={softLoading} />
+          {showEmpty && filters.activeEntries.length === 0 && (
+            <EmptyState onLoadMock={hasEverHadDataRef.current ? undefined : handleLoadMock} />
+          )}
+          <ToastMessage
+            variant="info"
+            isVisible={filteredCount === 0 && showNoResults && !loading}
+            onClose={() => setShowNoResults(false)}
+            message={TOAST_MESSAGE}
+            duration={TOAST_TIMER}
+          />
+          <ZoomPanel
+            zoomIn={handleZoomIn}
+            zoomOut={handleZoomOut}
+            resetView={handleReset}
+            disableZoomIn={zoom >= MAX_ZOOM || isWalkthroughOpen}
+            disableZoomOut={zoom <= MIN_ZOOM || isWalkthroughOpen}
+            disableReset={isAtDefault || isWalkthroughOpen}
+          />
+        </div>
+        {/* 
+          Right sidebar: Complaint List Panel with sorting
+          - Displays paginated list of cached complaints from map
+          - Allows user to sort by date, category, status, or borough
+          - Sort changes trigger map reload and data re-fetch
+        */}
+        <div
+          style={{
+            width: "350px",
+            height: "100%",
+            overflowY: "auto",
+            marginLeft: "-8px",
+            zIndex: 2,
+          }}
+        >
+          <ComplaintListPanel
+            points={cachedPointsRef.current}
+            onSortChange={handleSortChange}
+            sortState={{ field: sortField, direction: sortDirection }}
+          />
+        </div>
+      </div>
       <FilterPanel
         ref={filterPanelRef}
         isExpanded={filterOpen}

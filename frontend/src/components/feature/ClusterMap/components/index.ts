@@ -6,3 +6,6 @@ export { default as LoadingBar } from "./LoadingBar";
 export { default as EdgeFade } from "./EdgeFade";
 export { default as EmptyState } from "./EmptyState";
 export { FilterPanel } from "./FilterPanel";
+export { ComplaintListPanel } from "./ComplaintListPanel";
+export { SortControl } from "./SortControl";
+export type { SortState, SortField, SortDirection } from "./SortControl";
