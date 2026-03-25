@@ -67,13 +67,13 @@ export default function Dashboard() {
                   cx="50%"
                   cy="50%"
                   outerRadius={90}
-                  label={({ borough }) => borough}
+                  label={({ name }) => String(name ?? "")}
                 >
                   {summary.complaintsByBorough.map((_, i) => (
                     <Cell key={i} fill={BOROUGH_COLORS[i % BOROUGH_COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value: number) => value.toLocaleString()} />
+                <Tooltip formatter={(value) => (typeof value === "number" ? value.toLocaleString() : String(value ?? ""))} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -93,7 +93,7 @@ export default function Dashboard() {
                   height={60}
                 />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(value: number) => value.toLocaleString()} />
+                <Tooltip formatter={(value) => (typeof value === "number" ? value.toLocaleString() : String(value ?? ""))} />
                 <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

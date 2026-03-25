@@ -10,6 +10,7 @@
  * - Compact, integrated design for list panel header
  */
 
+import type { ChangeEvent } from "react";
 import type { SortControlProps, SortField, SortDirection } from "./types";
 import "./SortControl.css";
 
@@ -29,7 +30,7 @@ const SortControl = ({ sortState, onSortChange }: SortControlProps) => {
    * Handle sort field selection change
    * Keeps the current sort direction but changes the field
    */
-  const handleFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleFieldChange = (e: ChangeEvent<HTMLSelectElement>) => {
     onSortChange(e.target.value as SortField, sortState.direction);
   };
 

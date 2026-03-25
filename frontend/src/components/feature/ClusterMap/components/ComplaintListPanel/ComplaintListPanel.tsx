@@ -137,7 +137,7 @@ const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPa
                   <p className="complaint-list-panel__item-date">
                     Date: {new Date(complaint.createdDate).toLocaleDateString()}
                   </p>
-                  <p className="complaint-list-panel__item-agency">Agency: {complaint.agency.name}</p>
+                  <p className="complaint-list-panel__item-agency">Agency: {complaint.agency}</p>
                 </div>
               </li>
             ))}

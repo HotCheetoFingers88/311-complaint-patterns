@@ -4,7 +4,16 @@ import type { GeoPoint } from "@/types/geopoints";
 import type { FeatureGroup, LatLng, LeafletMouseEvent } from "leaflet";
 
 export interface MapControllerCallbacks {
-  onLoadingChange: (loading: boolean) => void;\n  onEmptyChange: (isEmpty: boolean) => void;\n  onZoomChange: (zoom: number) => void;\n  onViewChange?: (atDefault: boolean) => void;\n  /**\n   * Callback when points are loaded or filtered\n   * @param total - Total complaint count for current filters\n   * @param filtered - Filtered complaint count\n   * @param points - Array of GeoPoint objects to cache for list display\n   */
+  onLoadingChange: (loading: boolean) => void;
+  onEmptyChange: (isEmpty: boolean) => void;
+  onZoomChange: (zoom: number) => void;
+  onViewChange?: (atDefault: boolean) => void;
+  /**
+   * Callback when points are loaded or filtered
+   * @param total - Total complaint count for current filters
+   * @param filtered - Filtered complaint count
+   * @param points - Array of GeoPoint objects to cache for list display
+   */
   onPointsChange?: (total: number, filtered: number, points: GeoPoint[]) => void;
   onViewportCountChange?: (count: number) => void;
   getColourByStatus: () => boolean;
