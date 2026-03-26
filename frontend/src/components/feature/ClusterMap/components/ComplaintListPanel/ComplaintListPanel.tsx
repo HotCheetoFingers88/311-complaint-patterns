@@ -15,6 +15,7 @@
 
 import { useState, useMemo } from "react";
 import type { GeoPoint } from "@/types";
+import { PaginationControl } from "@/components/ui";
 import { SortControl } from "../SortControl";
 import type { SortState, SortField, SortDirection } from "../SortControl";
 import "./ComplaintListPanel.css";
@@ -25,8 +26,7 @@ export interface ComplaintListPanelProps {
   sortState: SortState;
 }
 
-// Number of complaints displayed per page
-const ITEMS_PER_PAGE = 10;
+const DEFAULT_PAGE_SIZE = 10;
 
 /**
  * Sorts complaints based on the provided sort state
@@ -80,29 +80,16 @@ const sortComplaints = (points: GeoPoint[], sortState: SortState): GeoPoint[] =>
 const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPanelProps) => {
   // Current page for pagination
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
   // Memoized sorted points to avoid unnecessary re-sorting
   const sortedPoints = useMemo(() => sortComplaints(points, sortState), [points, sortState]);
 
   // Calculate pagination values
-  const totalPages = Math.ceil(sortedPoints.length / ITEMS_PER_PAGE);
-  const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-  const endIdx = startIdx + ITEMS_PER_PAGE;
+  const totalPages = Math.ceil(sortedPoints.length / pageSize);
+  const startIdx = (currentPage - 1) * pageSize;
+  const endIdx = startIdx + pageSize;
   const currentPoints = sortedPoints.slice(startIdx, endIdx);
-
-  /**
-   * Navigate to previous page
-   */
-  const handlePrevious = () => {
-    setCurrentPage((prev) => Math.max(1, prev - 1));
-  };
-
-  /**
-   * Navigate to next page
-   */
-  const handleNext = () => {
-    setCurrentPage((prev) => Math.min(totalPages, prev + 1));
-  };
 
   /**
    * Handle sort changes and reset to first page
@@ -151,23 +138,16 @@ const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPa
 
       {totalPages > 1 && (
         <div className="complaint-list-panel__pagination">
-          <button
-            className="complaint-list-panel__pagination-btn"
-            onClick={handlePrevious}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </button>
-          <span className="complaint-list-panel__pagination-info">
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            className="complaint-list-panel__pagination-btn"
-            onClick={handleNext}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
+          <PaginationControl
+            currentPage={currentPage - 1}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            onPageChange={(nextPage) => setCurrentPage(nextPage + 1)}
+            onPageSizeChange={(nextPageSize) => {
+              setPageSize(nextPageSize);
+              setCurrentPage(1);
+            }}
+          />
         </div>
       )}
     </div>

@@ -6,3 +6,4 @@ export { default as List, ListItem } from "./List";
 export { default as Loader } from "./Loader";
 export { default as Toast } from "./Toast";
 export { default as Section } from "./Section";
+export { default as PaginationControl } from "./PaginationControl";
