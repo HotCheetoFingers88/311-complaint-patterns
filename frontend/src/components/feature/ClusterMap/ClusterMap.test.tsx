@@ -376,6 +376,45 @@ describe("ClusterMap empty mock data", () => {
 });
 
 describe("ClusterMap filter controls", () => {
+  it("passes backend sort params on sort change", async () => {
+    renderWithFilters();
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    const MockedMapController = (await import("./lib/MapController"))
+      .MapController as unknown as ReturnType<typeof vi.fn>;
+
+    const instance = MockedMapController.mock.results.at(-1)?.value as {
+      applyFilters: ReturnType<typeof vi.fn>;
+    };
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: "createdDate", sortDir: "desc" })
+      );
+    });
+
+    fireEvent.change(screen.getByLabelText("Sort by:"), {
+      target: { value: "category" },
+    });
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: "complaintType", sortDir: "desc" })
+      );
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "↓" }));
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: "complaintType", sortDir: "asc" })
+      );
+    });
+  });
+
   it("supports selecting a filter and resetting it", async () => {
     renderWithFilters();
     await waitFor(() => {

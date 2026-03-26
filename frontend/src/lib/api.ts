@@ -38,16 +38,22 @@ export const fetchGeoPoints = async (
     status?: Status;
     dateFrom?: string;
     dateTo?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
   },
   signal?: AbortSignal
 ): Promise<GeoPoint[]> => {
   try {
+    // Build query params from active filters + sort options.
     const query = new URLSearchParams();
     if (params?.borough) query.set("borough", params.borough);
     if (params?.complaintType) query.set("complaintType", params.complaintType);
     if (params?.status) query.set("status", params.status);
     if (params?.dateFrom) query.set("dateFrom", params.dateFrom);
     if (params?.dateTo) query.set("dateTo", params.dateTo);
+    // Sort params are optional and only sent when explicitly provided.
+    if (params?.sortBy) query.set("sortBy", params.sortBy);
+    if (params?.sortDir) query.set("sortDir", params.sortDir);
 
     const qs = query.toString();
     const url = `${ENDPOINTS.geoPoints}${qs ? `?${qs}` : ""}`;

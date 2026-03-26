@@ -21,6 +21,22 @@ import ToastMessage from "@/components/ui/Toast";
 import SpotlightTip from "./components/Spotlight";
 import type { GeoPoint } from "@/types";
 
+type SortBy = "createdDate" | "complaintType" | "status" | "borough";
+
+// UI uses user-facing labels (date/category), while backend expects entity field names.
+const toSortBy = (field: SortField): SortBy => {
+  if (field === "date") return "createdDate";
+  if (field === "category") return "complaintType";
+  return field;
+};
+
+// Reverse mapping so existing list UI keeps working with backend-oriented state.
+const toSortField = (sortBy: SortBy): SortField => {
+  if (sortBy === "createdDate") return "date";
+  if (sortBy === "complaintType") return "category";
+  return sortBy;
+};
+
 const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: ClusterMapProps) => {
   const filterPanelRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -54,14 +70,9 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   const [viewportCount, setViewportCount] = useState(0);
   const [showNoResults, setShowNoResults] = useState(false);
 
-  /**
-   * Sort state for complaint list
-   * - sortField: Which field to sort by (date, category, status, borough)
-   * - sortDirection: Sort direction (asc for ascending, desc for descending)
-   * Updates trigger a reload of the map controller to re-fetch data with new sort
-   */
-  const [sortField, setSortField] = useState<SortField>("date");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  // Keep defaults aligned with backend sort defaults.
+  const [sortBy, setSortBy] = useState<SortBy>("createdDate");
+  const [sortDir, setSortDir] = useState<SortDirection>("desc");
 
   const filters = useFilters();
 
@@ -123,14 +134,25 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   }, [handleEmptyChange, handleLoadingChange]);
 
   useEffect(() => {
+    // Any change in filters or sort state should trigger a fresh server fetch.
     controllerRef.current?.applyFilters({
       borough: filters.borough,
       complaintType: filters.complaintType,
       status: filters.status,
       dateFrom: filters.dateFrom,
       dateTo: filters.dateTo,
+      sortBy,
+      sortDir,
     });
-  }, [filters.borough, filters.complaintType, filters.status, filters.dateFrom, filters.dateTo]);
+  }, [
+    filters.borough,
+    filters.complaintType,
+    filters.status,
+    filters.dateFrom,
+    filters.dateTo,
+    sortBy,
+    sortDir,
+  ]);
 
   const handleZoomIn = useCallback(() => controllerRef.current?.zoomIn(), []);
 
@@ -145,14 +167,10 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
     controllerRef.current?.setUseMock(true);
   }, []);
 
-  /**
-   * Handle sort state changes from ComplaintListPanel
-   * Updates sort state and triggers map reload to refresh data
-   */
   const handleSortChange = useCallback((field: SortField, direction: SortDirection) => {
-    setSortField(field);
-    setSortDirection(direction);
-    controllerRef.current?.reload();
+    // Sorting is now driven by state changes; effect above handles re-fetch.
+    setSortBy(toSortBy(field));
+    setSortDir(direction);
   }, []);
 
   return (
@@ -162,7 +180,8 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
           <MapContainer ref={containerRef} />
           {isWalkthroughOpen && <div className="absolute inset-0 z-[9997]" />}
           <EdgeFade />
-          <LoadingOverlay isVisible={loading} />
+          {/* Keep overlay visible for initial load and sort/filter re-fetches. */}
+          <LoadingOverlay isVisible={loading || softLoading} />
           <LoadingBar isVisible={softLoading} />
           {showEmpty && filters.activeEntries.length === 0 && (
             <EmptyState onLoadMock={hasEverHadDataRef.current ? undefined : handleLoadMock} />
@@ -201,7 +220,7 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
           <ComplaintListPanel
             points={cachedPointsRef.current}
             onSortChange={handleSortChange}
-            sortState={{ field: sortField, direction: sortDirection }}
+            sortState={{ field: toSortField(sortBy), direction: sortDir }}
           />
         </div>
       </div>

@@ -23,6 +23,10 @@ const COMPLAINT_RODENT = "Rodent";
 
 const STATUS_OPEN = "Open";
 const STATUS_CLOSED = "Closed";
+const SORT_BY_CREATED_DATE = "createdDate";
+const SORT_BY_COMPLAINT_TYPE = "complaintType";
+const SORT_DIR_DESC = "desc";
+const SORT_DIR_ASC = "asc";
 
 const HTTP_NOT_FOUND = 404;
 
@@ -107,7 +111,21 @@ describe("fetchGeoPoints", () => {
       status: STATUS_CLOSED,
       dateFrom: DATE_FROM,
       dateTo: DATE_TO,
+      sortBy: SORT_BY_COMPLAINT_TYPE,
+      sortDir: SORT_DIR_ASC,
     });
+    expect(Array.isArray(result)).toBe(true);
+  });
+
+  it("passes sortBy query param", async () => {
+    mock.geoPoints.loaded();
+    const result = await fetchGeoPoints({ sortBy: SORT_BY_CREATED_DATE });
+    expect(Array.isArray(result)).toBe(true);
+  });
+
+  it("passes sortDir query param", async () => {
+    mock.geoPoints.loaded();
+    const result = await fetchGeoPoints({ sortDir: SORT_DIR_DESC });
     expect(Array.isArray(result)).toBe(true);
   });
 
@@ -155,8 +173,20 @@ describe("fetchLastRefresh", () => {
       status: undefined,
       dateFrom: undefined,
       dateTo: undefined,
+      sortBy: undefined,
+      sortDir: undefined,
     });
     expect(lastUrl).not.toContain("?");
+  });
+
+  it("appends sortBy to the query string when provided", async () => {
+    await fetchGeoPoints({ sortBy: SORT_BY_CREATED_DATE });
+    expect(lastUrl).toContain(`sortBy=${SORT_BY_CREATED_DATE}`);
+  });
+
+  it("appends sortDir to the query string when provided", async () => {
+    await fetchGeoPoints({ sortDir: SORT_DIR_DESC });
+    expect(lastUrl).toContain(`sortDir=${SORT_DIR_DESC}`);
   });
 
   it("appends complaintType to the query string when provided", async () => {
@@ -191,12 +221,16 @@ describe("fetchLastRefresh", () => {
       status: STATUS_OPEN,
       dateFrom: DATE_FROM_NEXT_YEAR,
       dateTo: DATE_TO_NEXT_YEAR,
+      sortBy: SORT_BY_COMPLAINT_TYPE,
+      sortDir: SORT_DIR_ASC,
     });
     expect(lastUrl).toContain(`complaintType=${COMPLAINT_RODENT}`);
     expect(lastUrl).toContain(`borough=${BOROUGH_BRONX}`);
     expect(lastUrl).toContain(`status=${STATUS_OPEN}`);
     expect(lastUrl).toContain(`dateFrom=${DATE_FROM_NEXT_YEAR}`);
     expect(lastUrl).toContain(`dateTo=${DATE_TO_NEXT_YEAR}`);
+    expect(lastUrl).toContain(`sortBy=${SORT_BY_COMPLAINT_TYPE}`);
+    expect(lastUrl).toContain(`sortDir=${SORT_DIR_ASC}`);
   });
 
   it("appends both date params when a date range is provided", async () => {

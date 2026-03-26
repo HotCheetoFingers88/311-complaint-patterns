@@ -50,6 +50,18 @@ describe("DataService", () => {
     expect(result).toEqual([]);
   });
 
+  it("forwards sort params to fetchGeoPoints", async () => {
+    const fetchSpy = vi.spyOn(api, "fetchGeoPoints").mockResolvedValue(F.geoPoints.ok);
+    const svc = new DataService();
+
+    await svc.fetchPoints({ sortBy: "createdDate", sortDir: "desc" });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ sortBy: "createdDate", sortDir: "desc" }),
+      expect.any(AbortSignal)
+    );
+  });
+
   it("returns null when cancelPending is called before the fetch resolves", async () => {
     let resolveFirst!: (v: typeof F.geoPoints.ok) => void;
     vi.spyOn(api, "fetchGeoPoints").mockReturnValueOnce(

@@ -27,6 +27,10 @@ export type FilterParams = {
   status?: Status;
   dateFrom?: string;
   dateTo?: string;
+  // Backend sort key passed to /api/complaints/geopoints.
+  sortBy?: string;
+  // Backend sort direction passed to /api/complaints/geopoints.
+  sortDir?: "asc" | "desc";
 };
 
 export interface FGLayer {
