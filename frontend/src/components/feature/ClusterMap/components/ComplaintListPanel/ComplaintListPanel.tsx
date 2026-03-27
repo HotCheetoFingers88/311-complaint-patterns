@@ -81,6 +81,7 @@ const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPa
   // Current page for pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const [isPaginationOpen, setIsPaginationOpen] = useState(true);
 
   // Memoized sorted points to avoid unnecessary re-sorting
   const sortedPoints = useMemo(() => sortComplaints(points, sortState), [points, sortState]);
@@ -138,16 +139,28 @@ const ComplaintListPanel = ({ points, onSortChange, sortState }: ComplaintListPa
 
       {totalPages > 1 && (
         <div className="complaint-list-panel__pagination">
-          <PaginationControl
-            currentPage={currentPage - 1}
-            totalPages={totalPages}
-            pageSize={pageSize}
-            onPageChange={(nextPage) => setCurrentPage(nextPage + 1)}
-            onPageSizeChange={(nextPageSize) => {
-              setPageSize(nextPageSize);
-              setCurrentPage(1);
-            }}
-          />
+          <button
+            type="button"
+            className="complaint-list-panel__pagination-toggle"
+            onClick={() => setIsPaginationOpen((prev) => !prev)}
+            aria-label="Toggle pagination"
+          >
+            <span>Pagination</span>
+            <span>{isPaginationOpen ? "▲" : "▼"}</span>
+          </button>
+
+          {isPaginationOpen && (
+            <PaginationControl
+              currentPage={currentPage - 1}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              onPageChange={(nextPage) => setCurrentPage(nextPage + 1)}
+              onPageSizeChange={(nextPageSize) => {
+                setPageSize(nextPageSize);
+                setCurrentPage(1);
+              }}
+            />
+          )}
         </div>
       )}
     </div>
