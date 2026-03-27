@@ -3,7 +3,7 @@ import type { GeoPoint } from "@/types/geopoints";
 
 /** Builds and styles the popup content shown when hovering a marker */
 export class PopupFactory {
-    /** Returns an HTML string for the popup body given a GeoPoint */
+  /** Returns an HTML string for the popup body given a GeoPoint */
   createHTML(point: GeoPoint): string {
     const { colour } = STATUS_FILLS[point.status] ?? STATUS_FILLS.default;
     return `<div style="font-size:13px;line-height:1.6">

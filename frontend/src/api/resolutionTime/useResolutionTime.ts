@@ -23,7 +23,7 @@ export const useResolutionTime = (agency: Agency | undefined): UseResolutionTime
       setIsLoading(true);
       setIsError(false);
       try {
-                // append the agency query param when filtering by a specific agency
+        // append the agency query param when filtering by a specific agency
         const url = agency
           ? `${ENDPOINTS.resolutionTime}?agency=${encodeURIComponent(agency)}`
           : ENDPOINTS.resolutionTime;

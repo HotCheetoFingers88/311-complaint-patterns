@@ -9,7 +9,7 @@ import type { Agency } from "@/types/agency";
  */
 export const usePersistedAgency = () => {
   const { value, setValue } = usePersistedState(AGENCY_STORAGE_KEY);
-  
+
   // guard against stale or unexpected values written by older versions of the app
   const agency: Agency | undefined = value !== undefined && isAgency(value) ? value : undefined;
 

@@ -11,16 +11,16 @@ export class IconFactory {
   private clusterCache = new Map<string, L.DivIcon>();
   private markerCache = new Map<string, L.DivIcon>();
 
-    // tier cutoffs — recomputed by computeRankCutoffs() after each viewport change
+  // tier cutoffs — recomputed by computeRankCutoffs() after each viewport change
   private redMin = Infinity;
   private yellowMin = Infinity;
 
-    //Clear only the cluster icon cache — called before re-ranking so stale tiers aren't reused
+  //Clear only the cluster icon cache — called before re-ranking so stale tiers aren't reused
   clearClusterCache(): void {
     this.clusterCache.clear();
   }
 
-    //Clear both caches — called on full reload or destroy
+  //Clear both caches — called on full reload or destroy
   clearAll(): void {
     this.clusterCache.clear();
     this.markerCache.clear();
@@ -98,12 +98,12 @@ export class IconFactory {
     return CLUSTER_TIERS.green;
   }
 
-    /** Format large counts as "1.2k" to keep cluster labels readable */
+  /** Format large counts as "1.2k" to keep cluster labels readable */
   private fmt(n: number): string {
     return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`;
   }
 
-    /** Build and cache a marker DivIcon for the given fill colour and hover state */
+  /** Build and cache a marker DivIcon for the given fill colour and hover state */
   private buildMarkerIcon(fill: string, hovered: boolean): L.DivIcon {
     const key = `${fill}:${hovered ? 1 : 0}`;
     const cached = this.markerCache.get(key);

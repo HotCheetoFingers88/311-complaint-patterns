@@ -38,8 +38,8 @@ const Dropdown = <T extends FilterValue>({
         onToggle={toggle}
         onKeyDown={handleKeyDown}
       />
-      
-      {open && ( //Render list and handle focus based on current hook state 
+
+      {open && ( //Render list and handle focus based on current hook state
         <DropdownList
           id={id}
           options={safeOptions}
@@ -47,7 +47,7 @@ const Dropdown = <T extends FilterValue>({
           focusIndex={focusIndex}
           defaultLabel={defaultLabel}
           onSelect={select}
-        /> 
+        />
       )}
     </DropdownContainer>
   );

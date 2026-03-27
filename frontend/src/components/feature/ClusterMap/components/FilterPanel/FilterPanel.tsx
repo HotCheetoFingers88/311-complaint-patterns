@@ -28,7 +28,7 @@ const FilterPanel = forwardRef<HTMLDivElement, FilterPanelProps>(
   ) => {
     const innerRef = useRef<HTMLDivElement>(null);
 
-        // merge the forwarded ref with our local innerRef so we have DOM access
+    // merge the forwarded ref with our local innerRef so we have DOM access
     // for the click-outside handler while also exposing the node to the parent
     const setRefs = (el: HTMLDivElement | null) => {
       (innerRef as React.RefObject<HTMLDivElement | null>).current = el;
@@ -36,7 +36,7 @@ const FilterPanel = forwardRef<HTMLDivElement, FilterPanelProps>(
       else if (ref) ref.current = el;
     };
 
-       // close the panel on outside clicks, but leave it open if the click
+    // close the panel on outside clicks, but leave it open if the click
     // is inside the walkthrough or spotlight popup
     useEffect(() => {
       const handleClickOutside = (e: MouseEvent) => {

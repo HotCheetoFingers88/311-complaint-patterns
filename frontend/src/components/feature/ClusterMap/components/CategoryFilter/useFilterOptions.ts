@@ -3,7 +3,6 @@ import { fetchFilterOptions } from "@/lib/api";
 import { FALLBACK_OPTIONS } from "./constants";
 import type { UseFilterOptionsResult } from "./types";
 
-
 /**
  * Fetches the available filter options (complaint types, boroughs, statuses, agencies)
  * from the API on mount. Falls back to FALLBACK_OPTIONS if the request fails or
@@ -15,7 +14,7 @@ const useFilterOptions = (): UseFilterOptionsResult => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-        // cancelled flag prevents stale state updates if the component unmounts mid-fetch
+    // cancelled flag prevents stale state updates if the component unmounts mid-fetch
     let cancelled = false;
 
     fetchFilterOptions()

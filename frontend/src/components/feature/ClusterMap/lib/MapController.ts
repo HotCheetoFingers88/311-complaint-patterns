@@ -64,9 +64,9 @@ export class MapController {
   private cluster: MarkerClusterGroup | null = null;
   private clusterPane: HTMLElement | null = null;
 
-    // background refresh that re-fetches points on a fixed interval
+  // background refresh that re-fetches points on a fixed interval
   private refreshTimer: IntervalTimer | null = null;
-    // used when polling for live data while the API is still empty
+  // used when polling for live data while the API is still empty
   private pollTimer: TimeoutTimer | null = null;
 
   private debouncedRefresh: DebouncedFn<() => void> | null = null;
@@ -92,7 +92,7 @@ export class MapController {
     });
   }
 
-   /**
+  /**
    * Initialise the Leaflet map inside `container` and kick off the first data load.
    * Leaflet and its CSS are imported dynamically so they don't bloat the initial bundle.
    * Safe to call after destroy() — will no-op if already disposed.
@@ -110,7 +110,7 @@ export class MapController {
 
     if (this.isDisposed) return;
 
-        // Leaflet leaves a _leaflet_id on the DOM node after unmount; clear it so
+    // Leaflet leaves a _leaflet_id on the DOM node after unmount; clear it so
     // re-mounting into the same element doesn't throw.
     const leafletContainer = container as LeafletContainer;
     if (leafletContainer._leaflet_id) {
@@ -125,7 +125,7 @@ export class MapController {
     this.cluster = toMarkerClusterGroup(L.markerClusterGroup(CLUSTER_OPTIONS));
     this.map.addLayer(this.cluster);
 
-        // grab the pane so we can fade it in/out during zoom transitions
+    // grab the pane so we can fade it in/out during zoom transitions
     this.clusterPane = this.cluster.getPane() ?? null;
     if (this.clusterPane) this.clusterPane.style.transition = PANE_TRANSITION_EASE;
 
@@ -134,7 +134,7 @@ export class MapController {
     this.refreshTimer = setInterval(() => this.loadPoints(), REFRESH_INTERVAL);
   }
 
-    /**
+  /**
    * Tear down the map and cancel all pending work (timers, fetches, debounces).
    * Safe to call multiple times.
    */
@@ -162,7 +162,7 @@ export class MapController {
     this.map?.zoomOut();
   }
 
-   /**
+  /**
    * Snap the map back to the default NYC view and zoom level.
    * Cancels any in-progress animation or debounced refresh first.
    */
@@ -175,19 +175,19 @@ export class MapController {
     this.map.setView(NYC_CENTER, MIN_ZOOM, RESET_VIEW_OPTIONS);
   }
 
-    /** Toggle between mock and live data, then reload markers. */
+  /** Toggle between mock and live data, then reload markers. */
   setUseMock(value: boolean): void {
     this.dataService.setUseMock(value);
     this.reload();
   }
 
-    //Apply new filter params and reload markers from scratch
+  //Apply new filter params and reload markers from scratch
   applyFilters(params: FilterParams): void {
     this.filters = params;
     this.reload();
   }
 
-   /**
+  /**
    * Clear all markers and re-fetch points with the current filters.
    * Cancels any in-flight request before starting a new one.
    */
@@ -213,7 +213,7 @@ export class MapController {
     return this.dataService.getUseMock();
   }
 
-   /**
+  /**
    * Switch from mock data to the live API. Clears the poll timer, cancels
    * pending fetches, reloads markers, then restarts the background refresh interval.
    */
@@ -238,7 +238,7 @@ export class MapController {
     this.refreshTimer = setInterval(() => this.loadPoints(), REFRESH_INTERVAL);
   }
 
-   /**
+  /**
    * Periodically probe the live API until it returns at least one result,
    * then automatically switch out of mock mode.
    * Retries every TEN_SECONDS; stops as soon as live data is available.
@@ -265,7 +265,7 @@ export class MapController {
     setTimeout(poll, TEN_SECONDS);
   }
 
-    /**
+  /**
    * Count how many complaints are currently visible in the viewport
    * and emit the result via onViewportCountChange.
    * Walks the cluster's feature group and sums child counts for clusters
@@ -298,7 +298,7 @@ export class MapController {
     this.callbacks.onViewportCountChange?.(count);
   }
 
-    /**
+  /**
    * Attach all Leaflet map and cluster event listeners.
    * Handles cluster clicks, zoom transitions, pan/move end, and the
    * debounced icon re-rank that runs after the user stops panning.
@@ -372,7 +372,7 @@ export class MapController {
     });
   }
 
-    /**
+  /**
    * Filter the raw point list on the client side using the current filter params.
    * Returns the original array unchanged if no filters are active.
    */
@@ -391,7 +391,7 @@ export class MapController {
     });
   }
 
-   /**
+  /**
    * Recompute cluster icon tiers based on what's currently visible,
    * then tell Leaflet to re-render all cluster icons.
    * Skipped while an animation is in progress to avoid visual glitches.
@@ -404,7 +404,7 @@ export class MapController {
     this.cluster.refreshClusters();
   }
 
-   /**
+  /**
    * Fire the onLoadingChange(false) callback, but wait at least MIN_LOAD_MS
    * from when the load started to avoid a loading bar flash on fast responses.
    */
@@ -413,7 +413,7 @@ export class MapController {
     setTimeout(() => this.callbacks.onLoadingChange(false), Math.max(0, MIN_LOAD_MS - elapsed));
   }
 
-   /**
+  /**
    * Apply client-side filters to raw points, hand them off to MarkerManager
    * to diff and update the cluster layer, then finish the loading state.
    */
@@ -436,7 +436,7 @@ export class MapController {
     this.finishLoading();
   }
 
-   /**
+  /**
    * First data load after mount. Races the fetch against a 15-second timeout —
    * if no data comes back in time (or the API is empty), falls back to mock data
    * and starts polling for live data in the background.
@@ -458,14 +458,14 @@ export class MapController {
       return;
     }
 
-        // only store the total count when no filters are active
+    // only store the total count when no filters are active
     const hasFilters = Object.values(this.filters).some(Boolean);
     if (!hasFilters) this.totalComplaintCount = raw.length;
 
     await this.renderLoadedPoints(raw, true);
   }
 
-    /** Fetch the latest points and update markers. Silently no-ops if the request was cancelled. */
+  /** Fetch the latest points and update markers. Silently no-ops if the request was cancelled. */
   private async loadPoints(): Promise<void> {
     this.loadStartedAt = Date.now();
     const raw = await this.dataService.fetchPoints(this.filters);

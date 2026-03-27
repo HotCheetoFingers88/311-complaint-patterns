@@ -1,5 +1,5 @@
 /**
- * Initialization script to apply the correct light/dark theme class 
+ * Initialization script to apply the correct light/dark theme class
  * to the document root based on localStorage or system preferences.
  */
 

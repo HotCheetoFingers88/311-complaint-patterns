@@ -9,11 +9,11 @@ import { useState, useEffect } from "react";
  */
 export const usePersistedState = <T extends string = string>(key: string) => {
   const [value, setValueState] = useState<T | undefined>(() => {
-      // read the initial value from localStorage on first render
+    // read the initial value from localStorage on first render
     return (localStorage.getItem(key) as T) ?? undefined;
   });
 
-    // keep localStorage in sync whenever the value changes
+  // keep localStorage in sync whenever the value changes
   useEffect(() => {
     if (value !== undefined) {
       localStorage.setItem(key, value);
