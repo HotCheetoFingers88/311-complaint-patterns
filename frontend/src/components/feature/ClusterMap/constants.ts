@@ -4,10 +4,12 @@ import type { GeoPoint } from "@/types/geopoints";
 export const BTN_TOGGLE_FILTERS = "Toggle filters";
 export const BTN_RESET_ALL = "Reset all";
 export const BTN_ACTIVE_TAB = /active/i;
+export const BTN_SORT_DIRECTION_DESC = "↓";
 
 export const LABEL_STATUS_COMBOBOX = "Status";
 export const LABEL_STATUS_OPEN_OPTION = "Open";
 export const LABEL_REMOVE_STATUS_OPEN = "Remove Status: Open filter";
+export const LABEL_SORT_BY = "Sort by:";
 
 export const TEXT_NO_COMPLAINTS_MATCH = "No complaints match.";
 
@@ -43,6 +45,12 @@ export const DATE_TO_PAST = "2025-01-01";
 export const CREATED_DATE = "2025-06-15";
 
 export const DATE_INPUT_COUNT = 2;
+
+export const SORT_FIELD_CATEGORY = "category";
+export const SORT_BY_CREATED_DATE = "createdDate";
+export const SORT_BY_COMPLAINT_TYPE = "complaintType";
+export const SORT_DIR_ASC = "asc";
+export const SORT_DIR_DESC = "desc";
 
 export const MOCK_POINT = {
   uniqueKey: "1",

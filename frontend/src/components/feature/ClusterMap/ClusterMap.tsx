@@ -20,8 +20,7 @@ import { CategoryFilter } from "./components/CategoryFilter";
 import ToastMessage from "@/components/ui/Toast";
 import SpotlightTip from "./components/Spotlight";
 import type { GeoPoint } from "@/types";
-
-type SortBy = "createdDate" | "complaintType" | "status" | "borough";
+import type { SortBy, SortDir } from "./lib/types";
 
 // UI uses user-facing labels (date/category), while backend expects entity field names.
 const toSortBy = (field: SortField): SortBy => {
@@ -72,7 +71,7 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
 
   // Keep defaults aligned with backend sort defaults.
   const [sortBy, setSortBy] = useState<SortBy>("createdDate");
-  const [sortDir, setSortDir] = useState<SortDirection>("desc");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
 
   const filters = useFilters();
 

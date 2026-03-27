@@ -21,6 +21,10 @@ export interface MapControllerCallbacks {
   getPanOnCluster: () => boolean;
 }
 
+export type SortBy = "createdDate" | "complaintType" | "status" | "borough";
+
+export type SortDir = "asc" | "desc";
+
 export type FilterParams = {
   borough?: Borough;
   complaintType?: ComplaintType;
@@ -28,9 +32,9 @@ export type FilterParams = {
   dateFrom?: string;
   dateTo?: string;
   // Backend sort key passed to /api/complaints/geopoints.
-  sortBy?: string;
+  sortBy?: SortBy;
   // Backend sort direction passed to /api/complaints/geopoints.
-  sortDir?: "asc" | "desc";
+  sortDir?: SortDir;
 };
 
 export interface FGLayer {
