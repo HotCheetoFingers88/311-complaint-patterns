@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS complaints (
     agency_id INT,
     INDEX idx_geo (latitude, longitude),
     INDEX idx_complaint_type (complaint_type),
+    INDEX idx_complaint_type_date (complaint_type, created_date),
     INDEX idx_status (status),
     INDEX idx_borough (borough),
     INDEX idx_created_date (created_date),
