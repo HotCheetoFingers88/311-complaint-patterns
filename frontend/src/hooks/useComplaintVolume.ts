@@ -1,49 +1,58 @@
 import { useState, useEffect } from "react";
+import { MIN_PERIODS, VOLUME_BY_TYPE_URL } from "./constants";
 import type { ComplaintVolumeDto } from "./types";
+import { FALLBACK_VOLUME_DATA } from "@/components/feature/TimeSeriesChart/constants";
 
-const VOLUME_BY_TYPE_URL = "/api/complaints/volume-by-type";
+const countDistinctPeriods = (data: ComplaintVolumeDto[]): number =>
+  new Set(data.map((d) => d.period)).size;
 
-interface UseComplaintVolumeResult {
-  data: ComplaintVolumeDto[];
-  isLoading: boolean;
-  isError: boolean;
-}
-
-export const useComplaintVolume = (complaintType: string | undefined): UseComplaintVolumeResult => {
+export const useComplaintVolume = (complaintType: string | undefined) => {
   const [data, setData] = useState<ComplaintVolumeDto[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isError, setIsError] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
+  const [isFallback, setIsFallback] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    const fetchData = async (): Promise<void> => {
+    const fetchData = async () => {
       setIsLoading(true);
       setIsError(false);
+      setIsFallback(false);
 
       try {
-        const url = complaintType
-          ? `${VOLUME_BY_TYPE_URL}?complaintType=${encodeURIComponent(complaintType)}`
-          : VOLUME_BY_TYPE_URL;
+        const params = new URLSearchParams();
+        if (complaintType) params.set("complaintType", complaintType);
+        const qs = params.toString();
+        const url = `${VOLUME_BY_TYPE_URL}${qs ? `?${qs}` : ""}`;
 
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Failed: ${response.status}`);
 
-        const json: ComplaintVolumeDto[] = await res.json();
-        if (!cancelled) setData(json);
+        const json: ComplaintVolumeDto[] = await response.json();
+
+        if (cancelled) return;
+
+        if (countDistinctPeriods(json) < MIN_PERIODS) {
+          setData(FALLBACK_VOLUME_DATA);
+          setIsFallback(true);
+        } else {
+          setData(json);
+        }
       } catch {
-        if (!cancelled) setIsError(true);
+        if (cancelled) return;
+        setData(FALLBACK_VOLUME_DATA);
+        setIsFallback(true);
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchData();
-
     return () => {
       cancelled = true;
     };
   }, [complaintType]);
 
-  return { data, isLoading, isError };
+  return { data, isLoading, isError, isFallback };
 };
