@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 
 @RestController
 @RequestMapping("/api/complaints")
@@ -22,6 +25,18 @@ public class GeoController {
 
   public GeoController(ComplaintRepository complaintRepository) {
     this.complaintRepository = complaintRepository;
+  }
+
+  /**
+   * Paginated endpoint for complaints list
+   * GET /api/complaints?page=0&size=20
+   * Defaults: page=0, size=20
+   * Returns: Page<Complaint>
+   */
+  @GetMapping("")
+  public Page<Complaint> getComplaints(
+      @PageableDefault(page = 0, size = 20) Pageable pageable) {
+    return complaintRepository.findAll(pageable);
   }
 
   @GetMapping("/geopoints")
