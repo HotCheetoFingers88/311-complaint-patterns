@@ -3,3 +3,9 @@ export interface ComplaintVolumeDto {
   complaintType: string;
   count: number;
 }
+
+export interface UseComplaintVolumeResult {
+  data: ComplaintVolumeDto[];
+  isLoading: boolean;
+  isError: boolean;
+}
