@@ -15,7 +15,7 @@ import {
 import Stat from "./components/Stat";
 import { MOCK_SUMMARY } from "@/lib/api.mocks";
 
-const BOROUGH_COLORS = ["#3b82f6", "#ff8c00", "#6366f1", "#a855f7", "#ec4899"];
+const BOROUGH_COLORS = ["#3b82f6", "#ff8c00", "#6366f1", "#a855f7", "#ec4899", "#006400"];
 
 export default function Dashboard() {
   const [summary, setSummary] = useState<Summary>(MOCK_SUMMARY);

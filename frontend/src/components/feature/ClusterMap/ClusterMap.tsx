@@ -10,12 +10,12 @@ import {
   EdgeFade,
   LoadingBar,
 } from "./components";
-import { MAX_ZOOM, MIN_ZOOM, TOAST_MESSAGE, TOAST_TIMER } from "./lib/constants";
+import { MAX_ZOOM, MIN_ZOOM } from "./lib/constants";
 import { FilterPanel } from "./components/FilterPanel";
 import { useFilters } from "@/context/FilterProvider";
 import DateRangeFilter from "@/components/feature/ClusterMap/components/DateRangeFilter";
 import { CategoryFilter } from "./components/CategoryFilter";
-import ToastMessage from "@/components/ui/Toast";
+// import ToastMessage from "@/components/ui/Toast";
 import SpotlightTip from "./components/Spotlight";
 
 const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: ClusterMapProps) => {
@@ -42,15 +42,15 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
   const [isAtDefault, setIsAtDefault] = useState(true);
   const [filteredCount, setFilteredCount] = useState(0);
   const [viewportCount, setViewportCount] = useState(0);
-  const [showNoResults, setShowNoResults] = useState(false);
+  // const [showNoResults, setShowNoResults] = useState(false);
 
   const filters = useFilters();
 
-  useEffect(() => {
-    if (filteredCount === 0 && filters.activeEntries.length > 0) {
-      setShowNoResults(true);
-    }
-  }, [filteredCount, filters.activeEntries.length]);
+  // useEffect(() => {
+  //   if (filteredCount === 0 && filters.activeEntries.length > 0) {
+  //     setShowNoResults(true);
+  //   }
+  // }, [filteredCount, filters.activeEntries.length]);
 
   useEffect(() => {
     if (!isEmpty || softLoading || loading) {
@@ -85,7 +85,7 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
       onLoadingChange: handleLoadingChange,
       onEmptyChange: handleEmptyChange,
       onZoomChange: setZoom,
-      onPointsChange: (filtered) => {
+      onPointsChange: (_, filtered) => {
         setFilteredCount(filtered);
       },
       onViewportCountChange: setViewportCount,
@@ -135,13 +135,13 @@ const ClusterMap = ({ className, isWalkthroughOpen, setIsWalkthroughOpen }: Clus
       {showEmpty && filters.activeEntries.length === 0 && (
         <EmptyState onLoadMock={hasEverHadDataRef.current ? undefined : handleLoadMock} />
       )}
-      <ToastMessage
-        variant="info"
-        isVisible={filteredCount === 0 && showNoResults && !loading}
-        onClose={() => setShowNoResults(false)}
-        message={TOAST_MESSAGE}
-        duration={TOAST_TIMER}
-      />
+      {/* <ToastMessage */}
+      {/*   variant="info" */}
+      {/*   isVisible={filteredCount === 0 && showNoResults && !loading} */}
+      {/*   onClose={() => setShowNoResults(false)} */}
+      {/*   message={TOAST_MESSAGE} */}
+      {/*   duration={TOAST_TIMER} */}
+      {/* /> */}
       <ZoomPanel
         zoomIn={handleZoomIn}
         zoomOut={handleZoomOut}
