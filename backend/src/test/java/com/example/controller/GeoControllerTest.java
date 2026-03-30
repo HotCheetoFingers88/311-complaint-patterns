@@ -19,9 +19,13 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
 
 @WebMvcTest(GeoController.class)
 class GeoControllerTest {
+    private static final String PAGINATED_COMPLAINTS_URL = "/api/complaints";
 
   private static final String GEO_POINTS_URL = "/api/complaints/geopoints";
   private static final String GEO_POINTS_UNKNOWN_URL = "/api/complaints/geopoints/unknown";
@@ -58,6 +62,22 @@ class GeoControllerTest {
   @MockBean private ComplaintRepository complaintRepository;
 
   @Test
+    void getComplaints_returnsPaginatedPage() throws Exception {
+        // Arrange
+        Complaint complaint1 = TestFixtures.complaint(KEY_1, LAT_MANHATTAN, LNG_MANHATTAN, TYPE_NOISE, BOROUGH_MANHATTAN, DATE_1, STATUS_OPEN);
+        Complaint complaint2 = TestFixtures.complaint(KEY_2, LAT_BROOKLYN, LNG_BROOKLYN, TYPE_POTHOLE, BOROUGH_BROOKLYN, DATE_2, STATUS_CLOSED);
+        Page<Complaint> page = new PageImpl<>(List.of(complaint1, complaint2), PageRequest.of(0, 2), 5);
+        when(complaintRepository.findAll(ArgumentMatchers.any(PageRequest.class))).thenReturn(page);
+
+        // Act & Assert
+        mockMvc.perform(get(PAGINATED_COMPLAINTS_URL).param("page", "0").param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.content[0].uniqueKey").value(KEY_1))
+                .andExpect(jsonPath("$.content[1].uniqueKey").value(KEY_2));
+    }
   void getGeoPoints_returnsCorrectJsonShape() throws Exception {
     Agency dot = TestFixtures.agency(AGENCY_DOT);
     when(complaintRepository.findAll(ArgumentMatchers.<Specification<Complaint>>any()))
