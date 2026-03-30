@@ -18,6 +18,7 @@ import {
   BASE_LAT,
   BTN_ACTIVE_TAB,
   BTN_RESET_ALL,
+  BTN_SORT_DIRECTION_DESC,
   BTN_TOGGLE_FILTERS,
   COMPLAINT_HOT_WATER,
   COMPLAINT_NOISE_RESIDENTIAL,
@@ -29,7 +30,13 @@ import {
   LABEL_STATUS_COMBOBOX,
   LABEL_STATUS_OPEN_OPTION,
   LAT_STEP,
+  LABEL_SORT_BY,
   OFFSET_LAT,
+  SORT_BY_COMPLAINT_TYPE,
+  SORT_BY_CREATED_DATE,
+  SORT_DIR_ASC,
+  SORT_DIR_DESC,
+  SORT_FIELD_CATEGORY,
   STATUS_CLOSED,
   TEXT_NO_COMPLAINTS_MATCH,
 } from "./constants";
@@ -376,6 +383,45 @@ describe("ClusterMap empty mock data", () => {
 });
 
 describe("ClusterMap filter controls", () => {
+  it("passes backend sort params on sort change", async () => {
+    renderWithFilters();
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    const MockedMapController = (await import("./lib/MapController"))
+      .MapController as unknown as ReturnType<typeof vi.fn>;
+
+    const instance = MockedMapController.mock.results.at(-1)?.value as {
+      applyFilters: ReturnType<typeof vi.fn>;
+    };
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: SORT_BY_CREATED_DATE, sortDir: SORT_DIR_DESC })
+      );
+    });
+
+    fireEvent.change(screen.getByLabelText(LABEL_SORT_BY), {
+      target: { value: SORT_FIELD_CATEGORY },
+    });
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: SORT_BY_COMPLAINT_TYPE, sortDir: SORT_DIR_DESC })
+      );
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: BTN_SORT_DIRECTION_DESC }));
+
+    await waitFor(() => {
+      expect(instance.applyFilters).toHaveBeenCalledWith(
+        expect.objectContaining({ sortBy: SORT_BY_COMPLAINT_TYPE, sortDir: SORT_DIR_ASC })
+      );
+    });
+  });
+
   it("supports selecting a filter and resetting it", async () => {
     renderWithFilters();
     await waitFor(() => {
